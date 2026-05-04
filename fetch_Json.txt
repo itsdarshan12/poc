@@ -1,0 +1,244 @@
+npm install @sap/hana-client
+
+
+IMPORTANT DONT DELETE
+
+			_fetchJson: function (url, maximumCacheAge) {
+				debugger;
+				const cache = this._cache;
+
+				const cacheEntry = cache.get(url);
+				if (cacheEntryValid(cacheEntry, maximumCacheAge)) {
+					Log.debug(
+						"Cache hit: " +
+							url +
+							", age: " +
+							(Date.now() - cacheEntry.timestamp),
+						"",
+						"cockpit.common.BackendUtil"
+					);
+					return new Promise((resolve, reject) => {
+						setTimeout(
+							() =>
+								resolve(
+									cacheEntry.data,
+									cacheEntry.textStatus,
+									cacheEntry.jqXHR
+								),
+							0
+						);
+					});
+				}
+
+				let headers;
+				// if we have an ETag for this URL, send it to the backend as "If-None-Match" header;
+				// the backend may then shortcut to 304 (NOT_MODIFIED)
+				if (cacheEntry !== undefined && cacheEntry.etag !== undefined) {
+					headers = {};
+					headers["If-None-Match"] = cacheEntry.etag;
+				}
+				const ajaxQuery = jQuery.ajax({
+					url: url,
+					type: "GET",
+					async: true,
+					contentType: "application/json",
+					headers: headers,
+				});
+
+				const promise = new Promise(function (resolve, reject) {
+					ajaxQuery.then(
+						function (data, textStatus, jqXHR) {
+							// success: add to cache before returning to the client
+							if (!!jqXHR && jqXHR.status === 304) {
+								// special case: NOT_MODIFIED -> return existing cache entry but update cache timestamp
+								cacheEntry.timestamp = Date.now();
+								cache.put(url, cacheEntry);
+								resolve(
+									cacheEntry.data,
+									cacheEntry.textStatus,
+									cacheEntry.jqXHR
+								);
+							} else {
+								const newCacheEntry = {
+									data: data,
+									textStatus: textStatus,
+									jqXHR: jqXHR,
+									timestamp: Date.now(),
+								};
+								if (!!jqXHR && !!jqXHR.getResponseHeader("ETag")) {
+									// save the ETag if one is found
+									newCacheEntry.etag = jqXHR.getResponseHeader("ETag");
+								}
+								cache.put(url, newCacheEntry);
+								resolve(data, textStatus, jqXHR);
+							}
+						},
+						function (jqXHR, textStatus, errorThrown) {
+							jqXHR.statusText = textStatus;
+							jqXHR.errorThrown = errorThrown;
+							reject(jqXHR);
+						}
+					);
+				});
+
+				function cacheEntryValid(entry, maxCacheAge) {
+					return (
+						maxCacheAge && entry && Date.now() - entry.timestamp <= maxCacheAge
+					);
+				}
+				promise.abort = function () {
+					ajaxQuery.abort();
+				};
+				return promise;
+			},
+
+			resetCache: function (key) {
+				this._cache.clear(key);
+			},
+
+			_cache: (function () {
+				var DefensiveCache = function () {
+					var content = {}; // We are sure nothing but this function scope can modify this
+
+					this.put = function (key, value) {
+						if (
+							typeof value !== "object" ||
+							value === null ||
+							jQuery.isArray(value)
+						) {
+							throw new Error("Only object type values supported.");
+						}
+						content[key] = jQuery.extend(true, {}, value);
+					};
+
+					this.get = function (key) {
+						if (content[key] === undefined) {
+							return undefined;
+						}
+						return jQuery.extend(true, {}, content[key]);
+					};
+
+					this.clear = function (key) {
+						if (key) {
+							delete content[key];
+						} else {
+							content = {};
+						}
+					};
+				};
+
+				return new DefensiveCache();
+			})(),
+
+			/**
+			 * Pure promise based ajax get call
+			 *
+			 * @private
+			 *
+			 * @param {string} url - The url to get
+			 * @param {boolean} async
+			 * @param {number} maximumCacheAge
+			 *
+			 * @returns {jQuery.Deferred} The jqXHR object from call or cache
+			 */
+			_getJson: function (url, async, maximumCacheAge) {
+				var cache = this._cache;
+
+				var cacheEntry = cache.get(url);
+				if (cacheEntryValid(cacheEntry, maximumCacheAge)) {
+					var deferred = jQuery.Deferred();
+
+					if (async) {
+						window.setTimeout(function () {
+							deferred.resolve(
+								cacheEntry.data,
+								cacheEntry.textStatus,
+								cacheEntry.jqXHR
+							);
+						}, 0);
+					} else {
+						deferred.resolve(
+							cacheEntry.data,
+							cacheEntry.textStatus,
+							cacheEntry.jqXHR
+						);
+					}
+
+					Log.debug(
+						"Cache hit: " +
+							url +
+							", age: " +
+							(jQuery.now() - cacheEntry.timestamp),
+						"",
+						"cockpit.common.BackendUtil"
+					);
+
+					return deferred.promise();
+				}
+
+				var headers;
+				// if we have an ETag for this URL, send it to the backend as "If-None-Match" header;
+				// the backend may then shortcut to 304 (NOT_MODIFIED)
+				if (cacheEntry !== undefined && cacheEntry.etag !== undefined) {
+					headers = {};
+					headers["If-None-Match"] = cacheEntry.etag;
+				}
+				var ajax = jQuery.ajax({
+					url: url,
+					type: "GET",
+					async: async,
+					contentType: "application/json",
+					headers: headers,
+				});
+
+				var joined = ajax.then(
+					function (data, textStatus, jqXHR) {
+						// success: add to cache before returning to the client
+						if (!!jqXHR && jqXHR.status === 304) {
+							// special case: NOT_MODIFIED -> return existing cache entry but update cache timestamp
+							cacheEntry.timestamp = jQuery.now();
+							cache.put(url, cacheEntry);
+							return new jQuery.Deferred()
+								.resolve(
+									cacheEntry.data,
+									cacheEntry.textStatus,
+									cacheEntry.jqXHR
+								)
+								.promise();
+						}
+						var newCacheEntry = {
+							data: data,
+							textStatus: textStatus,
+							jqXHR: jqXHR,
+							timestamp: jQuery.now(),
+						};
+						if (!!jqXHR && !!jqXHR.getResponseHeader("ETag")) {
+							// save the ETag if one is found
+							newCacheEntry.etag = jqXHR.getResponseHeader("ETag");
+						}
+						cache.put(url, newCacheEntry);
+						return new jQuery.Deferred()
+							.resolve(data, textStatus, jqXHR)
+							.promise();
+					},
+					function (jqXHR, textStatus, errorThrown) {
+						return new jQuery.Deferred()
+							.reject(jqXHR, textStatus, errorThrown)
+							.promise();
+					}
+				);
+
+				joined.abort = function () {
+					ajax.abort();
+				};
+
+				return joined;
+
+				function cacheEntryValid(entry, maxCacheAge) {
+					return (
+						maxCacheAge &&
+						entry &&
+						jQuery.now() - entry.timestamp <= maxCacheAge
+					);
+				}
+			},

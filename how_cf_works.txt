@@ -1,0 +1,44 @@
+cf deploy --> xsuaa, destination service, htmp-app host (expose) --> Managed App --> deploy_mode 
+html5-app host
+app :
+	|-> dist
+	|-> webapp
+	|-> xs-app.json -->
+	|-> xs-security --> scopes and roles
+
+------------------------------
+cf deploy --> xsuaa, destination service, htmp-app host (expose) --> Managed App --> app router --> server.js
+library :
+	|-> dist
+	|-> webapp
+	|-> xs-app.json
+	|-> package.json - start --> node server.js 
+	|-> xs-security	
+	|-> server.js --> dist files--> src
+	
+cf deploy --> xsuaa, destination service, htmp-app host (expose) --> Managed App --> app router --> server.js
+@sap/ux-ui-tooling 
+application : 
+	|-> dist
+	|-> webapp
+	|-> xs-app.json
+	|-> package.json --> fiori -o test/flpSandbox.html 
+	|-> xs-security	
+	|-> server.js --> app.listen (8080) --> index.html --> 404
+	
+	
+cf deploy --> xsuaa, destination service, htmp-app host (expose), html5-appruntime --> Managed App --> app router -
+@sap/approuter 
+application :
+	|-> dist
+	|-> webapp
+	|-> xs-app.json
+	|-> xs-security	
+	|-> server.js --> dist files--> dist/webapp 
+		|-----------> express server ---> port --> index.html  - resouse/destination
+		|-----------> @sap/approuter----> approuter().start() ---> xs-app.json --> hmtl-repo-rt --> xs-security.json --> app runtime
+		
+	Application server: xsuaa, destination service , apphost , app runtime
+	
+	
+standalone 

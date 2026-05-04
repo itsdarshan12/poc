@@ -1,0 +1,129 @@
+{
+	"_version": "1.33.0",
+	"sap.app": {
+		"id": "card.explorer.actions.chartActions",
+		"type": "card",
+		"title": "Sample of Chart Actions",
+		"subTitle": "Sample of Chart Actions",
+		"applicationVersion": {
+			"version": "1.0.0"
+		},
+		"shortTitle": "A short title for this Card",
+		"info": "Additional information about this Card",
+		"description": "A long description for this Card",
+		"tags": {
+			"keywords": [
+				"Analytical",
+				"Card",
+				"Line",
+				"Sample"
+			]
+		}
+	},
+	"sap.ui": {
+		"technology": "UI5",
+		"icons": {
+			"icon": "sap-icon://line-chart"
+		}
+	},
+	"sap.card": {
+		"type": "Analytical",
+		"configuration": {
+			"filters": {
+				"timePeriod": {
+					"type": "DateRange",
+					"value": {
+						"option": "today",
+						"values": []
+					},
+					"options": [
+						"today",
+						"yesterday",
+						"tomorrow",
+						"dateRange",
+						"nextDays",
+						"lastDays"
+					],
+					"label": "Activity period",
+					"placeholder": "Choose a date range"
+				}
+			}
+		},
+		"header": {
+			"title": "My Target Hours"
+		},
+		"content": {
+			"chartType": "Donut",
+			"chartProperties": {
+				"legendGroup": {
+					"layout": {
+						"position": "top",
+						"alignment": "center"
+					}
+				},
+				"plotArea": {
+					"dataLabel": {
+						"visible": true
+					}
+				},
+				"title": {
+					"visible": false
+				}
+			},
+			"data": {
+				"json": {
+					"milk": [
+						{
+							"id": "1",
+							"storeName": "Missing hours",
+							"revenue": 845292.06
+						},
+						{
+							"id": "2",
+							"storeName": "Submitted hours",
+							"revenue": 1564235.29
+						}
+					]
+				},
+				"path": "/milk"
+			},
+			"dimensions": [
+				{
+					"name": "Store Name",
+					"value": "{storeName}"
+				}
+			],
+			"measures": [
+				{
+					"name": "Revenue",
+					"value": "{revenue}"
+				}
+			],
+			"feeds": [
+				{
+					"type": "Dimension",
+					"uid": "color",
+					"values": [
+						"Store Name"
+					]
+				},
+				{
+					"type": "Measure",
+					"uid": "size",
+					"values": [
+						"Revenue"
+					]
+				}
+			],
+			"actionableArea": "Chart",
+			"actions": [
+				{
+					"type": "Navigation",
+					"parameters": {
+						"url": "https://sap.com?id={id}&revenue={revenue}&storeName={storeName}"
+					}
+				}
+			]
+		}
+	}
+}

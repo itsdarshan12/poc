@@ -1,0 +1,1094 @@
+
+
+				/// MATRIX DATA
+				{
+					"activityId": "24248",
+					"isActivityEditable": true,
+					"costTypeValue": "",
+					"selectedRegion": "",
+					"selectedMarketUnit": "",
+					"selectedActivityType": "",
+					"activityRegistration": {},
+					"ActTypes": [],
+				}, {
+					"activityId": "24265",
+					"isActivityEditable": true,
+					"costTypeValue": "",
+					"selectedRegion": "",
+					"selectedMarketUnit": "",
+					"selectedActivityType": "",
+					"activityRegistration": {},
+					"ActTypes": [],
+				}
+
+				
+				ActivityMode.newActivity
+				ActivityMode.existingActivity
+				
+				
+				//FILES TO SYNC FROM GIT
+				1. UTIL/mtr/MTR.js - done
+				2. classes/mtr/Entry.js - done
+				3. controls/mtr/TimeEntry/TimeEntryHelper.js - done
+				4. controls/mtr/TimeEntryButton.js - done
+				5. controls/InitiativeSelect.js - done
+				6. fragments/InitiativeSelect.fragment.xml- done
+				
+				JSONModel, DateService, UserMaster, OpportunityUtil,
+				MTRService, ISPService, Staffing, Category,
+				MTRCostType, MTRLocation, OpportunityIOSettings, MTRAccount, Entry, ArtesEntry, ManualIO,
+				Timesheet, MTRModels, Message, MessageToast, MessageBox, Fragment
+				
+				//Plan for today
+				1. when ever there is a change in Association Type the matrix entry fields should get reset - DARSHAN - DONE (Testing in Progress)
+				2. During existing activity scenario, if we change the Activity ValueHelp data. The respective 	
+				   account and opportunity data should be changed (costTypeValue) - SIDDHART - DONE (Testing in Progress)
+				3. In above scenario, when activity valueHelp data changed, the property(activityRegistration)
+				   in current matrixEntry should also be changed and also change the (activityId)property - SIDDHART - DONE (Testing in Progress)
+				4. whenever there is a activitydata in the existing activity scenario [ALL CASES] (Information Activity) - DARSHAN - DONE
+				5. After add scenario of an existing activity, Rapid Registeration Form is not ediable - RAVI - YET TO START
+				6. FormLayout Service Integration for Rapid Registeration - RAVI - DONE
+				7. i18n models checks (Low Priority) - RAVI (DONE), DARSHAN, SIDDHART (DONE) - 
+				8. Initiatives field visibility Integration in Rapid Registeration - RAVI - DONE (Testing in Progress)
+				9. Handle change of Activity Mode (New or Existing) - DARSHAN - DONE (Testing in Progress)
+	
+	
+				//Points
+				1. If Registration for No Association
+					move the region and Mu inside the Rapid Registration Dialog
+				2. first focus Opp and Acc
+				3. Entry --> TimeSheet 
+					cf:{},
+					ncf:{}
+				4. any change in Matix.js should update in Timesheet.js also
+				5. on save data is stored dataweektimesheet model in an array 
+				6. MtrUid is a primary key for one input field, add/remove time add/remove dateweektimesheet inside entries array
+				7. save, save and submit --> check dateweektimesheet
+				8. weektimesheet
+
+
+				//Plan 
+				0. (Rapid-Registration)Association Type:  No association, Move the Region and Market Unit (MU) inside Registration Dialog from 
+					matrix list view dialog
+				1. move the controller logic to its respect js files and update the build - done
+				2. change/update the keys in matrix.js files as per Entry.js file - 
+				3. after keys change, update the functional logic and formatters where this keys are present
+				4. In BR3 create entris for current weeks
+				5. use dateweektimesheet model to get the entries and generate matrix.js and its cf and ncf date entries using entry.js
+					5.1. in dateweektimesheet model use entries array and filter using current weeks start date and end date
+					5.2. after getting the entires generate the matrix.js objects based on the combination of 
+						 association id and value (costTypeId and costTypeValue), activity-id,
+					5.3. for each matrix.js object create cf and ncf object using entry.js for each dates of the week 
+					5.4. any change in matrix.js (costTypeId, costTypeValue, activity-id), the same change should reflect entry.js 
+						 of the weeks data
+				6. once the entries are generated use exisiting input css, loading, valueState 
+				7. once entries and matrix.js data is availble update the total hours
+				
+				
+				//open issue
+				1. Activity Registration Table check duplication activities
+				2. Activity Registration Table check selection
+	
+	
+	
+	
+				Existing keys:    New keys
+				costTypeId   ------ CostTypeId
+				costTypeValue ----- CostTypeValue
+				associationId ----- selectedAssociationId
+				activityId ------ ActvtId
+						   ------ ActTypeDesc
+								  Unit
+								  StatusId
+								  ActAsstId
+
+
+			selectedRegion
+			selectedMarketUnit
+
+
+			//Segregate data logic
+
+			1. Same Association, Same CostTypeValue, same Activity-Id
+
+			regId --> ActAssId
+					  costTypeValue
+			testId--> ActivityId
+
+
+			[
+				{car:"abc", company:"test1", Date:Sept 09 2024, carValue:1, companyId:1, carType:"SUV", carCount:1},
+				{car:"abc", company:"test2", Date:Sept 10 2024, carValue:1, companyId:1  carType:"SUV", carCount:1},
+				{car:"abc", company:"test3", Date:Sept 11 2024, carValue:1, companyId:1  carType:"SUV", carCount:1},
+				{car:"abc", company:"test4", Date:Sept 12 2024, carValue:2, companyId:2  carType:"Sedan", carCount:1},
+				{car:"abc", company:"test5", Date:Sept 13 2024, carValue:3, companyId:3  carType:"hatchback", carCount:1},
+				{car:"abc", company:"test6", Date:Sept 09 2024, carValue:2, companyId:4  carType:"compact", carCount:1},
+			]
+
+			//
+			localStructure = [
+				carData1: {
+					carType:"501",
+					carValue: 123,
+					companyId:1,
+					cars:{
+						date1: {user, note:"test1", Date:Sept 9 2024,  regId:1, testId:1},
+						date2:{user, note:"test2", Date:Sept 10 2024, regId:1, testId:1},
+						date3:{user, note:"test3", Date:Sept 11 2024, regId:1, testId:1},
+					},
+					
+				}
+			]
+			
+			localStructure = [
+				{
+					"costTypeId":"",
+					"costTypeValue":"",
+					"activityId":"",
+					"LocationId":"",
+					"statusId":"",
+					cf:[],
+					ncf:[]
+				},
+				{
+					"costTypeId":"",
+					"costTypeValue":"",
+					"activityId":"",
+					"LocationId":"",
+					"statusId":"",
+					cf:[],
+					ncf:[]
+				}
+			]
+			
+			getOpportunityDetailData
+			
+			StatusId (Entries)
+			1 - "Saved"
+			2 - "In Queue"
+			3 - "Failed"
+			4 - "Submitted"
+			"" - "Pending"
+			
+			Indicator
+			"C" -->  New Create
+			"U" -->  Update (After Create)
+			"I"  --> Insert (While Creating) (Check again)
+			"D"  --> Delete (After Creating)
+			""  
+			TaskId:
+			Activity Cf  ->3
+			Activity nCf ->4
+			Learning --> 10
+			Others 
+				Admin ->7
+				Non-Working Travel - > 8
+				Special Projects / Mentoring - 11
+			
+			saveEntries
+			1. Filter the CF/NCF Entries where DataFrom is not "I" and Indicator is not ""
+			
+			
+			
+			//Learning & Others --> TaskId
+			
+		
+			
+			//Edit
+			1. Complete the displaying entries in list including previous and next buttons 
+				1.1 -> which ever date doesn't have any entry use that matrix's data to create an new Entry() for that date - Done
+				1.2 -> always use RecordDate for the date validations - Done
+			2. If any entries are available for a matrix Entry disable the activity form fields - Done
+			3. Calucate the total hours at the footer - Done
+			
+			//Create
+			1. Create an emtpy Matrix.js and its all the entry.js objects - Done
+				1.1. when ever there is a change in any of the matrix form side, the same changes should be updated to the entries object of cf || ncf 
+			2. Calucate the total hours at the footer - Done
+	
+			
+			
+				let oSettingsModel = MTRModels.getMTRSettingsModel();
+				let sDateFormat = oSettingsModel.getProperty("/DateFormat");
+				let aDateFormats = oSettingsModel.getProperty("/DateFormats") || [];
+				let oDateFormat = aDateFormats.find(function (d) {
+					return d.ID === sDateFormat;
+				});
+				
+				
+				this.customFacing = {};
+			this.nonCustomFacing = {};
+				
+				
+			
+			
+			if (matrixEntry.selectedAssociationId === "1") {
+						matrixEntry = this.fnCreateOpportunityForActvtReg(matrixEntry);
+					}
+
+					//When Existing Activity Menu changed to New Activty && Seleted Account Data //TODO:Need to Improve
+					if (matrixEntry.selectedAssociationId === "4") {
+						matrixEntry = this.fnCreateAccountForActvtReg(matrixEntry);
+					}
+
+
+
+			//Plan For Today
+			1. Handle all the validations scenario wise
+				1.1. when ever the activity data changes update the data in entries of CF and NCF
+			2. Save and Submit Part
+			3. Check and confirm the Input entries validation with Balwant
+			4. Check Association change scenrio with respect to cost type object - Done
+			6. Check add More when selected Existing Activity (Do after code merge)
+			
+			
+			
+			//Activity Data for entries
+			ActivityTypeDescription - ActTypeDesc
+			ActvtAsstdID       - ActAsstId
+			ActivityLeadName --  ActLeadName
+		    ActvtStatus -- ActStatus
+			OpportunityNumber - OpportunityId
+			
+			
+			//Cost Type Validation - Done
+			1. In MatrixEntry, if it has only saved/Failed entries. user can edit the cost type object data
+			2. In MatrixEntry, if it has any one as submitted entries. user cannot edit cost type object data
+			3. Cost Object will be enabled only when Activity is registered
+			
+			
+			//For updating the entries - done
+			1. ActivityId, CostTypeId (selectedAssociationId), CostTypeValue (selectedAssociationValue), StatusId
+			
+			
+			activityData
+			
+			 sap.ui.getCore().getModel("matrixModel");
+			 
+			 24240
+			 
+			 	const matrixModel = sap.ui.getCore().getModel("matrixModel");
+				
+				let activityId = (oSelectedActivity.ActivityId) ? parseInt(oSelectedActivity.ActivityId).toString() : "";
+								if (matrixModel) {
+									matrixModel.setProperty("/activityData", {
+										"activityId": activityId,
+										"startDate": new Date(oSelectedActivity.StartDate) || new Date()
+									});
+								}
+								
+								
+								controller.getId() + "_TimeRecordingDialog"
+								
+								
+								<HBox visible="{= ${/Entry/CostTypeId} === '4' ? true : false}">
+									<controls:AccountControl id="dayWeekAccountCtrl" controlType="INPUT" projectType="ACTVT" class="sapUiTinyMarginBegin sapUiTinyMarginTop"
+										editable="false"></controls:AccountControl>
+								</HBox>
+								<!--<controls:OpportunityControl opportunity="true" opportunityId="{/Entry/CostTypeValue}" projectType="ACTVT" icon="sap-icon://edit"-->
+								<!--	controlType="icon" class="sapUiTinyMarginBegin sapUiTinyMarginTop" editable="false">-->
+								<!--	<controls:customData>-->
+								<!--		<core:CustomData key="OPPORTUNITY"/>-->
+								<!--	</controls:customData>-->
+								<!--</controls:OpportunityControl>-->
+								<HBox visible="{= ${/Entry/CostTypeId} === '1' ? true : false}">
+									<controls:OpportunityControl id="dayWeekOpportunityCtrl" visible="{= ${/Entry/CostTypeId} === '1' ? true : false}" controlType="INPUT"
+										class="sapUiTinyMarginBegin sapUiTinyMarginTop" editable="false" opportunity="true" projectType="ACTVT"/>
+								</HBox>
+								
+									//Function to update Account details to Info popover from Application to library
+			fnSetAccountInfoDetails: function (accountId, viewMode) {
+				let accountControl = sap.ui.core.Fragment.byId(this.DialogId, "dayWeekAccountCtrl");
+				if (accountControl) {
+					accountControl.setAccountId(accountId);
+				}
+			},
+
+			//Function to update Opportunity details to Info popover from Application to library
+			fnSetOppoInfoDetails: function (OppId, viewMode) {
+				debugger;
+				let opportunityControl = sap.ui.core.Fragment.byId(this.DialogId, "dayWeekOpportunityCtrl");
+				if (opportunityControl) {
+					opportunityControl.setOpportunityId(OppId);
+				}
+			},
+			
+			-------------------------------
+			
+			validation 
+			
+			let date = oControl.data("date");
+			let sDateFormat = oSettingsModel.getProperty("/DateFormat");
+			let aDateFormats = oSettingsModel.getProperty("/DateFormats") || [];
+			let oDateFormat = aDateFormats.find(function (d) {
+				return d.ID === sDateFormat;
+			});
+			let formattedDate = DateService.getInstance().formatStringDate(date, oDateFormat.Value);
+
+			let unit = (sTimeMatrics === "H") ? " hours" : " day";
+			if (fTotalDuration > iDurationLimit) {
+				MessageToast.show(`Work Duration should not be more than ${iDurationLimit} ${unit} for ${formattedDate}`);
+			} else {
+				if (sTimeMatrics === "H" && fTotalDuration > oEntry.Expected && fTotalDuration <= 24) {
+					MessageToast.show(`You have exceeded the expected ${oEntry.Expected} hours limit for ${formattedDate}`);
+				}
+			}
+			
+			sampleData = [
+				{
+					act:"1",
+					cti:"1",
+					ctv:"1",
+					date:"16"
+					cf:true
+				},
+				{
+					act:"1",
+					cti:"1",
+					ctv:"1",
+					date:"16",
+					cf:false
+				},
+				{
+					act:"1",
+					cti:"1",
+					ctv:"1",
+					date:"16",
+					cf:true
+				}
+			];
+			
+			
+			finalCombination = [
+				{
+				 combination:1,
+				 cf: {
+					16:{
+						act:"1",
+						cti:"1",
+						ctv:"1",
+						date:"16"
+						cf:true
+						}
+					}
+				 ncf:{
+					16:{
+						act:"1",
+						cti:"1",
+						ctv:"1",
+						date:"16",
+						cf:false
+					  }
+					}
+				},
+				{
+				 combination:2,
+				 cf: {
+					16:{
+						act:"1",
+						cti:"1",
+						ctv:"1",
+						date:"16",
+						cf:true
+					}
+					}
+				 ncf:{}
+			]
+			
+			
+			
+			finalCombination = [
+    {
+        combination: 1,
+        cf: {
+            16: {
+                act: "1",
+                cti: "1",
+                ctv: "1",
+                date: "16",
+                cf: true
+            }
+        },
+        ncf: {}
+    },
+    {
+        combination: 2,
+        cf: {},
+        ncf: {
+            16: {
+                act: "1",
+                cti: "1",
+                ctv: "1",
+                date: "16",
+                cf: false
+            }
+        }
+    },
+    {
+        combination: 3,
+        cf: {
+            17: {
+                act: "2",
+                cti: "2",
+                ctv: "1",
+                date: "17",
+                cf: true
+            }
+        },
+        ncf: {}
+    },
+    {
+        combination: 4,
+        cf: {},
+        ncf: {
+            17: {
+                act: "2",
+                cti: "2",
+                ctv: "1",
+                date: "17",
+                cf: false
+            }
+        }
+    }
+];
+
+
+
+
+
+https://webidecp-br339jmc4c.dispatcher.int.sap.eu2.hana.ondemand.com/
+
+	let customFacingData = ("customFacing" in oMatrixEntry && Object.keys(oMatrixEntry.customFacing).length) ? oMatrixEntry.customFacing :
+					false;
+
+Actions.matrixCategory.activity - matrixActivityData
+Actions.matrixCategory.learning - matrixLearningData
+	let matrixModel = this.getModel("matrixModel");
+			let selectedCategory = matrixModel.getProperty("/matrixCategory");
+			selectedCategory === Actions.matrixCategory.activity
+			if (selectedCategory === Actions.matrixCategory.learning) {
+							oEntry.CustomerFacing = false;
+						}
+						
+						let activityData = matrixModel.getProperty("/activityData") || {};
+						activityId
+						try{
+						
+				
+			}catch(error){
+				console.log("ERROR IN fnHelpInFormationOfMatrixData : ",error);
+			}
+
+https://flpsandbox-br339jmc4c.dispatcher.int.sap.eu2.hana.ondemand.com/sites?siteId=55482749-1a98-4882-92e1-152d3fbba8ba&evictCache=true#pc-app
+
+
+23rd - CF -> 4.5
+NCF => 4.5
+
+let validForSubmit = oMatrix.validateDateForSubmit(entryDate);
+				validForSubmit = (actionType === "SUBMIT" && validForSubmit) ? true : false;
+				
+				Melody Activity & Time Enhancement _ Phase II (Matrix view) #174
+				
+				Below changes are present:
+1. Matrix View Dialog Development
+2. MTR Dialog Changes with respect to Opportunity and Account
+3. Opportunity and Account Control Changes
+
+
+
+-----------------------------
+1. Opportunity Dialog Not Opening  getStatus  getPhases - Done
+3. For new matrix entry do we need to display delete icon 
+6. Check Edit Scenario for Matrix view 
+		
+
+
+
+2. Delete functionality when there is no entries avaialble
+4. Rapid-Registration dialog opening failed (setInitialFocus)
+5. CVJ Phases drop down data is missing (Data Issue)
+
+-----------------------------------
+2. Target hours -- Based on Expected
+3. handle validation of change duration based on UNIT 
+
+1. Edit scenaio --
+
+
+
+--------------------
+
+act1 , cstId1, CstV1 , WD 0.5
+act1 , cstId1, CstV1 , WD 1
+act1 , cstId1, CstV1 , WD 1
+
+
+----
+matrix Combination 
+act1 , cstId1, CstV1 , WD 1.5
+matrix Combination 
+act1 , cstId1, CstV1 , WD 1.5
+
+
+-----
+
+Validation For Days : 
+
+Activity Based --> 
+hours
+	entry1-	act 24485 , cstId: 1, CstV: 300985271 , cf : 23rd (3h) ->
+		
+	entry2-	act 24485 , cstId 1, CstV 300985271 , cf : 23rd (3h) -> 
+	
+Matrix List
+
+	matrix1 : entry1-	act 24485 , cstId: 1, CstV: 300985271 , cf : 23rd (3h)
+	
+	matrix2 : entry1-	act 24485 , cstId: 1, CstV: 300985271 , cf : 23rd (3h)
+		
+		
+		
+days
+	entry1-	act 24485 , cstId: 1, CstV: 300985271 , cf : 23rd (0.5) ->
+		
+	entry2-	act 24485 , cstId 1, CstV 300985271 , cf : 23rd (0.5) -> 
+
+Matrix List
+
+	matrix1 : entry1 -	act 24485 , cstId: 1, CstV: 300985271 , cf : 23rd (0.5)
+	
+	matrix2 : entry1-	act 24485 , cstId: 1, CstV: 300985271 , cf : 23rd (0.5)
+	
+	const generatedDates = this.fnGenerateDatesBucket(oWeekDates.dFirstdate, oWeekDates.dLastdate);
+			let oWeekData = JSON.parse(JSON.stringify(generatedDates));
+	
+	
+	
+	settingsModel.getProperty("/CostCenter");
+	
+	getMTRSettingData
+		costCenter: costCenter,
+				TimeMatrics: TimeMatrics,
+				holidays: aHolidays || [],
+				vacations: aVacations || [],
+				targetHours: TargetHours || [],
+				weekStartDayNumber: iWeekStartDay
+				
+				WeekStartDay
+				
+				
+				
+			[ActvTd,CostTypeId,CostTypeValue] 
+			
+			[TaskId,CostTypeId,CostTypeValue]
+			
+			
+			
+			submit date validation 
+			1. If entry's start date is less than current date, consider current day + 6days and check the entry's start date is less then current day + 6days if yes return true else false
+			2. If entry's start date is greate then current date, consider activity's start + 6days;
+		
+		
+		
+		oDialogController.RapidRegDialog = oDialog;
+		
+			"defaultEntry": {
+							"isMatrixEditList": false,
+				"taskId": "",
+				"activityId": "",
+				"startDate": new Date(),
+				"costTypeId": "",
+				"costTypeValue": ""
+					}
+					
+					activityData
+					
+					/defaultEntry
+					
+					Actions.LearningTaskId
+					
+					
+						const oSettingsModel = MTRModels.getMTRSettingsModel();
+						
+			let aTasks = aMTRTasks.filter(function (task) {
+				return (bEssInMu && !task.EssInMu) || !bEssInMu;
+			});
+			let aFilteredTask = aTasks.filter((task) => {
+				return task.AddCategoryId === "5"
+			});
+				matrixModel.setProperty("/aValidateTaskId", aValidateTaskId);
+				
+					const matrixModel = this.getModel("matrixModel");
+			const aValidateTaskId = matrixModel.getProperty("/aValidateTaskId") || [];
+			
+			
+			"isMatrixEditList": true,
+						"taskId": "",
+						"activeTab": "activity",
+						"activityId": "24323",
+						"startDate": new Date(),
+						"costTypeId": "",
+						"costTypeValue": ""
+						
+						
+
+CReate Case :
+	1. Current Date 
+	2. On change calender (prev,Next) : start of date
+	
+Edit Case :
+	1. Current Date || Activit Start Date 
+	2. On change calender (prev,Next) : start of date
+	
+	
+	item1 =sap.ui.getCore().getModel("matrixModel").getData().matrixActivityData[0]
+	
+	24485
+	
+	entry 
+	1 --> opp, manualIO
+	4---> acc, maualIO
+	3 --> sap cc , manualIO
+	
+	act:
+	 opp, manualIO
+	3 [acc , manualIO]
+	
+	
+	entry = {
+		Previous:"4",
+		WD:"4"
+	};
+
+	//5
+	Date1 - entry.Previous
+	
+	
+	validation :{
+			Date1:15
+			
+			Date2:12
+			
+			Date3:5
+			
+			Date4:3
+			
+			Date5:0
+			
+			Date6:0
+			
+			Date7:0
+	}
+	
+	
+	---------------
+	""
+	actualTotal = 10;
+	currTotal = 10;
+	
+	"4"
+	actualTotal = 10;
+	currTotal = 14
+	
+	"5"
+	actualTotal = 10;
+	currTotal = 15+3;
+	
+	2
+	
+	onDeleteConFirm
+		let changedCalendarDate = matrixModel.getProperty("/changedCalendarDate");
+	
+	onMatrixCostTypeChange
+	
+	
+	this.pExistingActivityDialog
+	
+		const settingsModel = MTRModels.getMTRSettingsModel();
+let costCenter = settingsModel.getProperty("/CostCenter");
+	
+	prev :{
+			Date1:24
+			Date2:12
+			Date3:5
+			Date4:3
+			Date5:0
+			Date6:0
+			Date7:0
+	}
+	
+	
+	totalHours :{
+			Date1:10
+			Date2:12
+			Date3:5
+			Date4:3
+			Date5:0
+			Date6:0
+			Date7:0
+	}
+	
+	
+	checkAndUpdateDayWeekEntries
+	
+	
+		let oDefaultEntry = matrixModel.getProperty("/defaultEntry") || {};
+			let oWeekDates = oMatrix.fnGetWeekFirstLastDates();
+			let oNewMatrixEntry = oMatrix.fnCreateEmptyMatrixEntry(oWeekDates.dFirstdate,
+					oWeekDates.dLastdate)[0];
+					
+				if ("isMatrixEditList" in oDefaultEntry && !oDefaultEntry.isMatrixEditList) { //Create case
+					let oFirstRowMatrixEntry = aMatrixActivityData[0]; //To check if its empty row
+					if (oFirstRowMatrixEntry.ActvtId) { //IF ACTIVITYID is true then there is no empty row
+						aMatrixActivityData.unshift(oNewMatrixEntry);
+					}
+					matrixModel.setProperty("/matrixActivityData", aMatrixActivityData);
+				}
+				 sap.ui.getCore().getModel("dayWeekTimesheet");
+
+				
+					aMatrixActivityData = oMatrix.fnSetUpdateCreateMatrix(aMatrixActivityData);
+					
+					
+					
+				// if (matrixEntry.ActvtId && "OpportunityNumber" in registration && registration.OpportunityNumber !== selectedOpportunity.OpportunityId) {
+				// 	bClearActvtId = true;
+				// 	console.log("SELT : ", selectedOpportunity.OpportunityId);
+				// 	console.log("ACT : ", registration.OpportunityNumber);
+				// 	console.log("BF Clear : ", matrixEntry.activityDescription);
+				// 	matrixModel.setProperty(`${contextPath}/activityDescription`, "");
+				// }
+				
+				data.ActvtId && data.assID === "2" && data.selectedAssociationValue !== car.id &&
+					"isSelected" in car && car.isSelected
+					
+					IsSelected
+					
+					
+					CustomerFacing
+					
+					_calculateTimeInDay
+					
+					DataFrom === "L"
+					
+					DataFrom === "I"
+					
+					
+					/**
+		 * Method for getting current day entry (CF/NCF).
+		 * @private
+		 * @param {string} date for which entries duration nedds to calculate.
+		 * @returns {number}
+		 */
+		_getCurrentDayEntry: function (currEntry, options) {
+			const matrixModel = this.getModel("matrixModel");
+			let matrixEntry = matrixModel.getProperty(options.matrixPath);
+			let oFacingEntry = false;
+			if (currEntry.CustomerFacing) {
+				oFacingEntry = matrixEntry.nonCustomFacing;
+			} else {
+				oFacingEntry = matrixEntry.customFacing;
+			}
+
+			if (oFacingEntry && Object.keys(oFacingEntry).length) {
+				let aFacingEntry = Object.values(oFacingEntry);
+				let oDateEntry = aFacingEntry.find((entry) => entry.RecordDate === currEntry.RecordDate) || false;
+				return oDateEntry;
+			}
+			return false;
+		},
+		
+		
+		
+fnGetDateBasedEntries
+
+	let taskId = (entry.TaskId) ? parseInt(entry.TaskId) : 0;
+					let entryDate = this.dateService.formatStringDate(entry.RecordDate);
+					let validEntry = this.checkEntryBetweenDateRange(entryDate, oWeekDates)
+					if (validEntry) {}
+					
+						this.oParentCtrl
+						
+--------------------------------------------------------------------------------
+
+Queries:
+
+1. What is the condition to fetch the activities for the martrix list and its service details? 
+	is the condition is first date and last date in the selected week at the matrix calender.
+2. In Existing Activity lookup screen, do we need to add Assocition Dropdown for filter? 
+   do we need to use the  same service (YMTR_SRV/yc_mtr_t_actvt) which we are currently using or 
+   a different service to fetch the activities?
+	
+	
+------------------------------------
+
+Task Breakdown 
+
+1. Displaying the activities in the matrix list - DARSHAN 
+2. Change of Account and Opportunity controls in library to avoid service calls for info button and registration payload for existing activity, 
+	instead have on demand service call to display information in the info icon and for the registration payload.
+3. Include Add Time Icon in the action buttons only for submitted entries and hide the registered button on click of it,  
+	Add message strip with message "This entry is to submit additional time to the activity above". - DARSHAN 
+4. on click of + icon, create a row under the previously registered activity row with the New Activity Functionality 
+	displayed by default. - DARSHAN 
+5. Add Sub Total Activities and Sub Total Learning & Others about the total hours. - DARSHAN
+
+
+----------------
+
+	this.setProperty("accountId", accountId);
+	
+	 oAccount.AccountId;
+
+File changed 
+
+1. Opportunity control 
+2. Opportunity Dialog 
+3. Opportunity Information Frag 
+4. Actions 
+5. Account Control
+6. Account Information Fraf
+7. Matrix CSS 
+8. Matrix Util
+9. Matrix Class
+10. MTRModels.js util
+11. Rapid-Registration.js 
+12. Rapid-Registration Frag
+13. Formatter
+14. DateService.js 
+15. ActivityService.js
+16. Account util 
+17. Opportunity Util 
+18. Account Dialog
+
+
+
+	<controls:OpportunityControl executeOnChangeId="true" applicationType="MATRIXMTR"
+									controlType="{= ${matrixModel>isMatrixEditable} &amp;&amp; ${matrixModel>selectedAssociationId} === '1'?'INPUT':'ICON'}"
+									editable="{matrixModel>isMatrixEditable}" clearSelectedItem="matrixOpportunityClearSelection"
+									visible="{= ${matrixModel>selectedAssociationId} === '1'}" opportunityId="{matrixModel>selectedAstOpportunityValue}" opportunity="true"
+									projectType="ACTVT" selectedItem="matrixOpportunitySelection" selectedOpportunity="{matrixModel>opportunityData}"/>
+								<controls:AccountControl visible="{= ${matrixModel>selectedAssociationId} === '4'}" applicationType="MATRIXMTR" executeOnChangeId="true"
+									controlType="{= ${matrixModel>isMatrixEditable} &amp;&amp; ${matrixModel>selectedAssociationId} === '4'?'INPUT':'ICON'}"
+									editable="{matrixModel>isMatrixEditable}" selectedItem="matrixAccountSelection" clearSelectedItem="matrixAccountClearSelection"
+									accountId="{matrixModel>selectedAstAccountValue}" projectType="ACTVT" selectedAccount="{matrixModel>accountData}"/>
+
+
+<!--opportunityId="{parts:[{ value: 'OPPORTUNITY' },{path:'matrixModel>selectedAssociationId'},{path:'matrixModel>'},{path:'matrixModel>validateRegisterBtn'}],formatter:'.formatter.fnSetAssociationCtrlId'}"-->
+	accountId="{parts:[{ value: 'ACCOUNT' },{path:'matrixModel>selectedAssociationId'},{path:'matrixModel>'},{path:'matrixModel>validateRegisterBtn'}],formatter:'.formatter.fnSetAssociationCtrlId'}"
+	
+	
+	
+		let changedCalendarDate = matrixModel.getProperty("/changedCalendarDate");
+		
+		selectedAstOpportunityValue
+		selectedAstAccountValue
+		
+		
+	--------------------------
+	
+	Activity Date Filter
+
+setCostTypeData	
+setCostObjectItems
+	
+	$filter=(StartDate le datetimeoffset'2024-10-20T00:00:00Z' and EndDate ge datetimeoffset'2024-10-14T23:59:00Z')
+	
+	$filter=(StartDate le datetimeoffset'2024-10-20T00:00:00Z' and EndDate ge datetimeoffset'2024-10-14T23:59:00Z')
+	
+	
+------
+
+Activity Matrix Change
+
+1. setActivityMatrixValues
+
+ActivityId, ActivityTypeDescription, ActivityTypeId, ActAsstId, OpportunityNumber, GlobalUltimateID
+
+--------------
+
+user keys
+	
+	ActvtId,
+	activityDescription,
+	selectedActivityType,
+	selectedAssociationId,
+	ActAsstId,
+	selectedAstOpportunityValue,
+	selectedAstAccountValue
+	
+	
+	
+	--------------
+		oNewEntry.showDeleteIcon = false;
+	let showDeleteIcon = ("showDeleteIcon" in entry) ? entry.showDeleteIcon : true; //First Row - Create Case
+	matrixEntry.showDeleteIcon = showDeleteIcon;
+		/*if ("showDeleteIcon" in listItem && !listItem.showDeleteIcon) {
+						matrixEntry.visible.deleteicon = false;
+					}*/
+					
+						let currentMatrixContext = oEvent.getSource().getBindingContext("matrixModel") || false;
+				if (!currentMatrixContext) {
+					return;
+				}
+				let contextPath = currentMatrixContext.getPath();
+				let matrixEntry = matrixModel.getProperty(contextPath);
+				let registration = matrixModel.getProperty(`${contextPath}/activityRegistration`) || {};
+					
+						let actionMode = ("activityMode" in matrixEntry && matrixEntry.activityMode === Actions.ActivityMode.newActivity) ? "CREATE" :
+					"EDIT";
+					
+					//Create Or Update the Activity Registration Payload
+				this.handleActivityRegistration(actionMode, {
+					registration: registration,
+					currentMatrixContextPath: contextPath,
+					activityType: selectedActivityTypeObject,
+					activityNoAssociationData: {}
+				});
+				
+				selectedOpportunityObject, selectedAccountObject
+				
+				 visible="{= ${matrixModel>selectedAssociationId} === '1'}"
+				 
+				 	// this.fetchActivitiesBasedOnWeek(oWeekDates).then((aResponse) => {
+					// 	if (aResponse && aResponse.length) {
+					// 		this.fnCreateActivityMatrixEntry(aResponse, aMatrixData, oWeekDates);
+					// 	} else {
+					// 		matrixModel.setProperty("/matrixActivityListBusy", false);
+					// 	}
+					// });
+					
+						// setTimeout(() => {
+			// 	matrixModel.setProperty("/matrixActivityListBusy", false);
+			// }, 800);
+			
+			
+			
+			
+	1. Activity list >> Create Time Entry from line item >>  Rapid Rapid-Registration (No association) >> enter the title and save.
+	
+		setOpportunityId: async function (opportunityId) {
+				setTimeout(() => {
+					this.setProperty("opportunityId", opportunityId);
+					if (!opportunityId) {
+						this.setSelectedOpportunity();
+						return;
+					}
+					let selectedOpportunity = this.getProperty("selectedOpportunity") || {};
+					let controlOpportunityId = "OpportunityId" in selectedOpportunity ? selectedOpportunity.OpportunityId : "";
+					if (opportunityId === controlOpportunityId) {
+						return;
+					}
+					if (opportunityId) {
+						this.setBusy(true);
+						this.setInputBusy(true);
+						const oStorage = jQuery.sap.storage(jQuery.sap.storage.Type.session);
+						let aLibOpportunties = oStorage.get("pcLibOpportunties") || [];
+						if (aLibOpportunties.length) {
+							let oOpportunityData = aLibOpportunties.find((item) => {
+								return item.OpportunityId === opportunityId
+							}) || false;
+
+							if (oOpportunityData) {
+								let execute = this.getProperty("executeOnChangeId") || false;
+								this.setSelectedOpportunity(oOpportunityData, execute);
+								this.setInputBusy(false);
+								this.setBusy(false);
+							} else {
+								this._fnHelpToFetchOpportunityData(opportunityId);
+							}
+						} else {
+							this._fnHelpToFetchOpportunityData(opportunityId);
+						}
+					}
+				}, 0);
+			},
+	
+	Below change is present :
+1. Partner Id Validation to fetch opportunities
+
+965431
+
+    width: 126px;
+    margin-left: 21px !important;
+	
+	137px
+	
+		Object.assign(matrixItem, tempMatrixEntry);
+	
+	let updatedEntry = $.extend(true, {}, matrixItem);
+					updatedEntry = Object.create(
+						Object.getPrototypeOf(matrixItem),
+						Object.getOwnPropertyDescriptors(updatedEntry)
+					);
+					
+					300540523 - 20938
+					300072262 - 21159
+					
+					300069994 - 21160
+					
+					
+						matrixModel.setProperty("/matrixActivityListBusy", true);
+						oMatrixEntryConfig.aMatrixData
+						
+						oMatrixEntryConfig
+						
+						
+						return {
+				oNewMatrixEntry: oNewMatrixEntry,
+				aMatrixData: aMatrixData
+			};
+			
+			30910 - 20306
+			167796 - 20308
+			
+			matrixModel.setProperty("/matrixActivityData",aMatrixActivityData)
+			
+			selectedOpportunity="{matrixModel>opportunityData}"
+			
+			selectedAccount="{matrixModel>accountData}"
+			
+			300540523 - 20938;
+			300072262 - 21159;
+			300069994 - 21160;
+			300532427 - 22331;
+			
+			300532427 -
+            300831378 - 22606
+ 			300831378 - 22612
+			
+			300833919 - 22619
+			
+			
+			---
+			30910 - 20306
+			167796 - 20308
+			31520 -  22639
+			31123 -  22669
+			6066785 - 23951
+			819225 - 24190
+			
+			
+			---------------
+			
+				// matrixModel.refresh(true);
+					// if (options.view === Actions.matrixCategory.activity && options.operationType === "ADDACTVT") {
+					// const sPath = this.generateSPathForData("matrixActivityData", options.insertAt);
+					// matrixModel.setProperty(sPath, updatedEntry);
+
+					// setTimeout(() => {
+					// 	debugger;
+					// 	// matrixModel.setProperty("/matrixActivityData", aMatrixActivityData);
+					// 	let oList = oMatrix.fnGetDialogUsingId("_MatrixTimeRecordingDialog", "activityMatrixList");
+					// 	// oList.getBinding("items").refresh(true);
+					// 	// matrixModel.setProperty(sPath, updatedEntry);
+					// 	// matrixModel.refresh(true);
+					// }, 600);
+
+					// }
+					
+					
+					aMasterQuickLinksNav
+			let aMenuData = $.extend(true, [], this.getModel().getProperty("/QuickLinksNav"));
+				let aMasterQuickLinksNav = $.extend(true, [], this.getModel().getProperty("/aMasterQuickLinksNav"));
